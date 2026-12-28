@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAP practical lab</title>
+<meta name="claude:search" content="Interactive C# Windows Forms study app for HNDIT1012 Visual Application Programming. Students run working copies of a BMI calculator, a palindrome checker and a point of sale bill, and step through the code line by line with live variables. Includes break-it tests, code ordering, loop tracing and a quiz. White labsheet look.">
+<style>
+:root{color-scheme:light;--ink:#1b2430;--muted:#5b6675;--line:#dfe3ea;--soft:#f5f7fa;--accent:#1f5fbf;--tint:#e8f0fc;--ok:#1d7a46;--okt:#e7f5ec;--bad:#b3261e;--badt:#fdecea;--hit:#fff3c4;--mono:Consolas,"Cascadia Mono",Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+h1,h2,h3{line-height:1.2;margin:0}h1{font-size:32px}h2{font-size:22px;margin-bottom:8px}h3{font-size:17px}
+p{margin:6px 0;max-width:70ch}
+code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+.b{min-height:44px;padding:6px 16px;border:1px solid #b9c2cf;border-radius:6px;background:#fff;cursor:pointer}
+.b:hover{background:var(--soft)}.b.p{background:var(--accent);border-color:var(--accent);color:#fff}.b.p:hover{background:#184c9b}.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #7fb0f5;outline-offset:1px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-block:22px 12px}header p{color:var(--muted)}
+nav{position:sticky;top:0;z-index:9;background:#fff;border-bottom:2px solid var(--ink)}
+nav .in{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:11px 14px;color:var(--ink);text-decoration:none;border-bottom:4px solid transparent}
+nav a[aria-current=page]{font-weight:700;border-color:var(--accent);color:var(--accent)}
+main{padding-block:22px 56px}
+</style>
+<header class="in">
+  <h1>VAP practical lab</h1>
+  <p>Run each practical here, then step through its C# code one line at a time.</p>
+</header>
+<nav aria-label="Sections"><div class="in" id="nav">
+  <a href="#bmi">BMI Calculator</a><a href="#palindrome">Palindrome</a><a href="#pos">Point of Sale</a><a href="#practice">Practice</a><a href="#quiz">Quiz</a>
+</div></nav>
+<main class="in">
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:12px 0}
+.seg{display:inline-flex;border:1px solid #b9c2cf;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;min-height:44px;padding:6px 14px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bar label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.lab{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.win{position:relative;border:1px solid #8a96a8;border-radius:6px;background:#f0f0f0;box-shadow:0 3px 14px #0002;overflow:hidden}
+.tb{display:flex;justify-content:space-between;background:#fff;border-bottom:1px solid #ccc;padding:7px 12px;font-size:14px}.tb i{font-style:normal;letter-spacing:12px;color:#555}
+.form{padding:16px 18px 22px}
+.form h3{text-align:center;font-size:25px;margin-bottom:16px}
+.f{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:9px}
+.f input{width:100%;min-height:40px;padding:4px 8px;border:1px solid #7a7a7a;background:#fff;border-radius:0}.f input[readonly]{background:#f8f8f8}
+.wb{min-height:44px;min-width:130px;border:1px solid #adadad;background:#e1e1e1;cursor:pointer;padding:6px 18px}.wb:hover{background:#d6e8fb;border-color:#0078d7}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 24px}
+.nm{display:none;grid-column:2;justify-self:start;background:var(--accent);color:#fff;font:13px/1.2 var(--mono);padding:2px 6px;border-radius:3px}
+.names .nm{display:inline-block}.names .f .nm{margin-top:-5px}
+.grid{background:#ababab;border:1px solid #777;min-height:170px;overflow-x:auto;margin-top:10px}
+.grid table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}.grid th,.grid td{border:1px solid #c5c5c5;padding:5px 7px;text-align:left;font-weight:400}.grid .n{text-align:right}
+.ov{position:absolute;inset:0;background:#0003;display:grid;place-items:center;padding:14px}
+.dlg{background:#fff;border:1px solid #666;box-shadow:0 6px 22px #0005;width:min(360px,100%)}
+.dlg p{padding:18px 18px 14px;margin:0;overflow-wrap:anywhere}.dlg div{background:#f0f0f0;padding:10px;text-align:right}.dlg.x{border:2px solid var(--bad)}.dlg.x b{color:var(--bad)}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.try button{text-align:left}.try .bug{border-color:var(--bad);color:var(--bad)}
+.code{border:1px solid var(--line);border-radius:6px;background:#fbfcfd;max-height:clamp(300px,46vh,520px);overflow:auto;font:14px/1.6 var(--mono);padding:8px 0;position:relative}
+.code div{white-space:pre;padding:0 14px 0 6px;width:max-content;min-width:100%}
+.code div::before{content:attr(data-n);display:inline-block;width:2.2em;margin-right:12px;text-align:right;color:#8791a0}
+.code .on{background:var(--hit);box-shadow:inset 4px 0 #d39a00}.code .er{background:var(--badt);box-shadow:inset 4px 0 var(--bad)}
+.k{color:#0033b3}.t{color:#20706e}.s{color:#a31515}.c{color:#667080}.nu{color:#077a50}
+.step{border:1px solid var(--line);border-radius:6px;margin-top:10px;padding:12px 14px}
+.step .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.step .row span{margin-left:auto;color:var(--muted);font-size:14px}
+#note{min-height:3.1em;margin-top:10px}
+.vars{display:flex;flex-wrap:wrap;gap:6px}.vars span{background:var(--tint);border-radius:4px;padding:3px 9px;font:14px/1.5 var(--mono);overflow-wrap:anywhere}.vars .ch{background:var(--hit)}
+.more{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:34px;border-top:2px solid var(--ink);padding-top:20px}
+.ck{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.ck input{margin-top:2px}
+.key{padding-left:20px;margin:6px 0}.key li{margin-bottom:8px}
+</style>
+
+<section id="lab">
+  <h2 id="ttl"></h2><p id="goal"></p>
+  <div class="bar">
+    <span class="seg" role="group" aria-label="Code version"><button id="v0">Handout code</button><button id="v1">Safer code</button></span>
+    <label><input type="checkbox" id="names"> Show control names</label>
+  </div>
+  <div class="lab">
+    <div>
+      <div class="win" id="win"></div>
+      <h3 style="margin-top:20px">Test it, then try to break it</h3>
+      <div class="try" id="try"></div>
+    </div>
+    <div>
+      <div class="code" id="code" tabindex="0" aria-label="C# code"></div>
+      <div class="step">
+        <div class="row"><button class="b" id="first">First line</button><button class="b" id="prev">Back</button><button class="b p" id="next">Next line</button><button class="b" id="copy">Copy code</button><span id="pos_"></span></div>
+        <p id="note" aria-live="polite"></p>
+        <div class="vars" id="vars" aria-label="Variables"></div>
+      </div>
+    </div>
+  </div>
+  <div class="more">
+    <div><h2>Build it in Visual Studio</h2><div id="build"></div></div>
+    <div><h2>Key points to remember</h2><ul class="key" id="key"></ul></div>
+  </div>
+</section>
+
+<style>
+.card{border-top:2px solid var(--ink);padding:18px 0 30px}
+.ln{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;margin:6px 0;padding:4px 4px 4px 12px;background:#fff}
+.ln code{flex:1;font-size:15px}.ln .b{padding:4px 12px}
+.good{background:var(--okt)!important;border-color:var(--ok)!important}.wrong{background:var(--badt)!important;border-color:var(--bad)!important}
+.tr{border-collapse:collapse;width:100%;max-width:640px}.tr th,.tr td{border:1px solid var(--line);padding:7px 9px;text-align:left}.tr th{background:var(--soft)}.tr input{width:100%;min-height:44px;border:1px solid #7a8494;border-radius:4px;padding:4px 8px;font-family:var(--mono)}
+select{min-height:44px;border:1px solid #b9c2cf;border-radius:6px;background:#fff;padding:4px 10px}
+.msg{font-weight:600;min-height:1.6em}
+</style>
+<section id="practice" hidden>
+  <div class="card" style="border:0;padding-top:0"><h2>Put the lines in order</h2>
+    <p>Move the lines until the handler would work, then check.</p>
+    <div class="bar"><label for="psel">Program</label><select id="psel"><option value="0">Palindrome: check a word</option><option value="1">BMI: calculate and show status</option><option value="2">POS: work out the total</option></select></div>
+    <div id="lines"></div>
+    <div class="bar"><button class="b p" id="pchk">Check order</button><button class="b" id="pmix">Shuffle again</button></div><p class="msg" id="pmsg" role="status"></p>
+  </div>
+  <div class="card"><h2>Trace the reverse loop</h2>
+    <p>Fill in <code>rw</code> after each pass of <code>for (int i = w.Length - 1; i &gt;= 0; i--)</code>. Capital letters count.</p>
+    <div class="bar"><label for="tsel">Word</label><select id="tsel"><option>deeds</option><option>level</option><option>Rice</option></select></div>
+    <table class="tr"><thead><tr><th>Pass</th><th>i</th><th>rw after this pass</th></tr></thead><tbody id="trace"></tbody></table>
+    <div class="bar"><button class="b p" id="tchk">Check trace</button><button class="b" id="tshow">Show answers</button></div><p class="msg" id="tmsg" role="status"></p>
+  </div>
+</section>
+
+<style>
+.q{border-top:1px solid var(--line);padding:18px 0}.q p{font-weight:600}
+.q pre{background:#fbfcfd;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;font:14px/1.6 var(--mono);margin:8px 0}
+.op{display:block;width:100%;max-width:720px;text-align:left;margin:7px 0}.op:disabled{opacity:1}
+.q .why{font-weight:400;margin-top:8px}
+.score{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.score b{font-size:32px}
+</style>
+<section id="quiz" hidden>
+  <h2>Quiz: 15 questions</h2>
+  <div class="score"><b id="score"></b><span id="best"></span><button class="b" id="again">Start again</button></div>
+  <div id="qs"></div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KW=new Set('using public private partial class string double int void for if else return new try catch out object'.split(' ')),TY=new Set('Form Form1 Color Convert MessageBox EventArgs Exception'.split(' '));
+const hl=src=>{let o='',i=0,m;const re=/(\/\/.*)|("[^"]*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;while(m=re.exec(src)){o+=esc(src.slice(i,m.index));const c=m[1]?'c':m[2]?'s':m[3]?'nu':KW.has(m[4])?'k':TY.has(m[4])?'t':'';o+=c?`<span class="${c}">${esc(m[0])}</span>`:esc(m[0]);i=re.lastIndex}return o+esc(src.slice(i))};
+
+/* C# behaviour, checked against real .NET output */
+class Ex{constructor(t,m){this.t=t;this.m=m}}
+const isD=s=>/^\s*[+-]?(\d[\d,]*\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i.test(s),num=s=>Number(s.replace(/,/g,'')),FE=()=>new Ex('FormatException','Input string was not in a correct format.');
+const toD=s=>{if(!isD(s))throw FE();return num(s)};
+const isI=s=>/^\s*[+-]?\d+\s*$/.test(s),toI=s=>{if(!isI(s))throw FE();const n=Number(s);if(n>2147483647||n< -2147483648)throw new Ex('OverflowException','Value was either too large or too small for an Int32.');return n};
+const str=n=>n===Infinity?'∞':String(n);
+const COL={Red:'#ff0000',Blue:'#0000ff',Green:'#008000',Orange:'#ffa500',Pink:'#ffc0cb',Brown:'#a52a2a'};
+const BANDS=[[18.5,'Under Weight','Red'],[25,'Normal','Blue'],[30,'Over Weight','Green'],[35,'Obesity Class I','Orange'],[40,'Obesity Class II','Pink'],[Infinity,'Obesity Class III','Brown']];
+const NAMES=['Rice','Sugar','Egg','Nespray 400g','Sunlight Soap','Coconut oil'],PRICE=[230,280,35,1050,180,920];
+
+/* Code: "key~text"; key links a line to the trace */
+const C={
+bmi:[`private void btnCalculate_Click(object sender, EventArgs e)
+{
+d~    double bmi;
+f~    bmi = Convert.ToDouble(txtWeight.Text) /
+f~          (Convert.ToDouble(txtHeight.Text) * Convert.ToDouble(txtHeight.Text));
+o~    txtBMI.Text = bmi.ToString();
+
+`+BANDS.map((b,i)=>`c${i}~    ${i==5?'else':(i?'else if':'if')+' (bmi < '+b[0]+')'}
+    {
+s${i}~        txtStatus.Text = "${b[1]}";
+k${i}~        txtIndicator.BackColor = Color.${b[2]};
+    }
+`).join('')+`}`,
+`private void btnCalculate_Click(object sender, EventArgs e)
+{
+d~    double height, weight;
+
+p~    if (!double.TryParse(txtHeight.Text, out height) ||
+p~        !double.TryParse(txtWeight.Text, out weight))
+    {
+m1~        MessageBox.Show("Enter numbers for height and weight.");
+r1~        return;
+    }
+g~    if (height < 0.5 || height > 2.5 || weight <= 0)
+    {
+m2~        MessageBox.Show("Height must be in metres (e.g. 1.54) and weight in kg.");
+r2~        return;
+    }
+
+f~    double bmi = weight / (height * height);
+o~    txtBMI.Text = bmi.ToString("0.00");
+
+`+BANDS.map((b,i)=>`c${i}~    ${i==5?'else              ':(i?'else if':'if')+' (bmi < '+b[0]+')'+(i?' ':'    ')}ShowStatus("${b[1]}", Color.${b[2]});
+`).join('')+`}
+
+private void ShowStatus(string status, Color colour)
+{
+s~    txtStatus.Text = status;
+k~    txtIndicator.BackColor = colour;
+}`],
+palindrome:[`private void btnCheck_Click(object sender, EventArgs e)
+{
+d~    string w, rw;
+w~    w = txtWord.Text;
+r~    rw = "";
+l~    for (int i = w.Length - 1; i >= 0; i--)
+a~        rw += w.Substring(i, 1);
+c~    if (w == rw)
+y~        MessageBox.Show("Given word is a Palindrome");
+    else
+n~        MessageBox.Show("Given word is not a Palindrome");
+}`,
+`private void btnCheck_Click(object sender, EventArgs e)
+{
+w~    string w = txtWord.Text.Trim().ToLower();
+e~    if (w == "")
+    {
+m~        MessageBox.Show("Please type a word first.");
+        txtWord.Focus();
+x~        return;
+    }
+
+r~    string rw = "";
+l~    for (int i = w.Length - 1; i >= 0; i--)
+a~        rw += w[i];
+
+c~    if (w == rw)
+y~        MessageBox.Show("Given word is a Palindrome");
+    else
+n~        MessageBox.Show("Given word is not a Palindrome");
+}`],
+pos:[`int serialNo = 1, id, qty;
+double grandTotal = 0;
+string[] items = { "Rice", "Sugar", "Egg", "Nespray 400g", "Sunlight Soap", "Coconut oil" };
+double[] unitPrice = { 230, 280, 35, 1050, 180, 920 };
+
+private void TxtItemID_TextChanged(object sender, EventArgs e)
+{
+    try
+    {
+t~        id = Convert.ToInt32(txtItemID.Text);
+i~        txtItemName.Text = items[id];
+    }
+h~    catch (Exception ex)
+    {
+    }
+}
+
+private void BtnAdd_Click(object sender, EventArgs e)
+{
+q~    qty = (int)numericUpDownQty.Value;
+a~    dataGridView1.Rows.Add(serialNo++, items[id], qty, unitPrice[id], qty * unitPrice[id]);
+g~    grandTotal += qty * unitPrice[id];
+o~    txtTotal.Text = grandTotal.ToString();
+}
+
+private void BtnNewBill_Click(object sender, EventArgs e)
+{
+n1~    txtItemID.Clear();
+n2~    txtItemName.Clear();
+n3~    txtTotal.Clear();
+n4~    numericUpDownQty.Value = 1;
+n5~    dataGridView1.Rows.Clear();
+n6~    serialNo = 1;
+n7~    grandTotal = 0;
+}`,
+`int serialNo = 1, id = -1, qty;      // -1 means "no valid item"
+double grandTotal = 0;
+string[] items = { "Rice", "Sugar", "Egg", "Nespray 400g", "Sunlight Soap", "Coconut oil" };
+double[] unitPrice = { 230, 280, 35, 1050, 180, 920 };
+
+private void txtItemID_TextChanged(object sender, EventArgs e)
+{
+    int typed;
+t~    if (int.TryParse(txtItemID.Text, out typed) && typed >= 0 && typed < items.Length)
+    {
+i1~        id = typed;
+i~        txtItemName.Text = items[id];
+    }
+    else
+    {
+b1~        id = -1;
+b2~        txtItemName.Clear();
+    }
+}
+
+private void btnAdd_Click(object sender, EventArgs e)
+{
+v~    if (id == -1)
+    {
+m~        MessageBox.Show("Enter an item ID from 0 to " + (items.Length - 1) + ".");
+        txtItemID.Focus();
+x~        return;
+    }
+
+q~    qty = (int)numericUpDownQty.Value;
+u~    double amount = qty * unitPrice[id];
+
+a~    dataGridView1.Rows.Add(serialNo++, items[id], qty, unitPrice[id], amount);
+g~    grandTotal += amount;
+o~    txtTotal.Text = grandTotal.ToString("0.00");
+}
+
+private void BtnNewBill_Click(object sender, EventArgs e)
+{
+n1~    txtItemID.Clear();
+n2~    txtItemName.Clear();
+n3~    txtTotal.Clear();
+n4~    numericUpDownQty.Value = 1;
+n5~    dataGridView1.Rows.Clear();
+n6~    serialNo = 1;
+n7~    grandTotal = 0;
+}`]};
+const parse=t=>t.split('\n').map(l=>{const m=/^([a-z]\d?)~(.*)$/.exec(l);return m?{k:m[1],t:m[2]}:{t:l}});
+
+const P={
+bmi:{t:'BMI Calculator',g:'BMI = weight in kilograms ÷ (height in metres × height in metres). The result picks a status and a colour.',btn:'btnCalculate',
+ build:['Create a Windows Forms App (.NET Framework) project','Add 5 text boxes: txtHeight, txtWeight, txtBMI, txtStatus, txtIndicator','Add a button named btnCalculate with Text = Calculate','Double-click the button and type the code','Run with 1.54 and 54: status Normal, blue'],
+ key:['A text box always holds a <b>string</b>. Convert it before you calculate.','Keep the brackets around height × height, or the answer is wrong.','C# stops at the first true condition, so test the smallest limit first.','Dividing a <b>double</b> by zero gives infinity. It does not crash.'],
+ tests:[['Sample: 1.54 m, 54 kg','1.54','54'],['1.6 m, 45 kg','1.6','45'],['1.7 m, 80 kg','1.7','80'],['1.65 m, 90 kg','1.65','90'],['1.5 m, 95 kg','1.5','95'],['Boundary: 2 m, 100 kg','2','100'],['Height in cm: 154','154','54',1],['Letters: abc','abc','54',1],['Height 0','0','54',1]]},
+palindrome:{t:'Palindrome Checker',g:'The program builds the word in reverse, then compares it with the original.',btn:'btnCheck',
+ build:['Create the project and set the form Text to Palindrome','Add a text box named txtWord','Add a button named btnCheck with Text = Check','Double-click the button and type the code','Test with madam and Computer'],
+ key:['Positions start at 0, so the last letter is at <b>Length - 1</b>.','<b>rw</b> must start as an empty string so that letters can be added.','<b>==</b> compares capitals too: M and m are different.','An empty word equals its reverse, so check for it first.'],
+ tests:[['madam','madam'],['Computer','Computer'],['deed','deed'],['12321','12321'],['Capital: Madam','Madam',1],['Empty box','',1],['Space: nurses run','nurses run',1]]},
+pos:{t:'Point of Sale',g:'Type an item ID from 0 to 5, set the quantity and click Add. The code panel shows whichever event ran last.',btn:'btnAdd',
+ build:['Add text boxes txtItemID, txtItemName and txtTotal','Add numericUpDownQty with Minimum = 1 and Value = 1','Add buttons btnAdd (Add) and btnClear (New Bill)','Add dataGridView1 with 5 columns: No, Item, Qty, Unit Price, Amount','Type the fields above the constructor','Connect TextChanged and both Click events','Enter the sample bill and get a total of 3475'],
+ key:['The same index is used in both arrays: <b>items[2]</b> is Egg and <b>unitPrice[2]</b> is 35.','<b>grandTotal</b> is a field, so it keeps its value between clicks.','<b>TextChanged</b> runs after every key, and also when code clears the box.','Six items means the last ID is 5. The handout says 0 to 6, but 6 does not exist.','An empty <b>catch</b> hides the error and leaves a wrong <b>id</b> behind.'],
+ tests:[['Sample bill: total 3475','bill'],['ID 6, then Add','6',1],['Letters abc, then Add','abc',1],['Add with no ID on a fresh form','none',1],['New Bill, then Add','new',1]]}};
+
+/* saved state */
+const S={ver:0,names:false,ck:{},best:0,ans:{},bmi:['1.54','54'],word:'madam'};
+const load=d=>{for(const k in S)if(d&&d[k]!=null&&typeof d[k]===typeof S[k])S[k]=d[k]};
+const save=()=>{try{localStorage.setItem('vaplab',JSON.stringify(S))}catch{}};
+let cur='',F={},V={},steps=[],at=0,mem={},lastBtn=null;
+const step=(k,n,v,er)=>{const nv={...(steps.length?steps.at(-1).v:{}),...v};steps.push({k,n,v:nv,er,f:structuredClone(F)})};
+const crash=(k,e)=>{F.box={x:1,t:e.t,m:e.m};step(k,`The program stops here with a ${e.t}. No line after this one runs.`,{},1)};
+const box=(k,m,v)=>{F.box={m};step(k,'A message box opens. The code waits until OK is clicked.',v)};
+const q=s=>'"'+s+'"';
+
+const RUN={
+bmi(){const s=S.ver;F.box=null;step('d',s?'Two variables are created for the inputs.':'A variable is created to hold the result.',{});
+ let h,w,b;
+ if(!s){try{w=toD(F.txtWeight);h=toD(F.txtHeight)}catch(e){return crash('f',e)}b=w/(h*h);step('f',`${w} ÷ (${h} × ${h}). Both strings are converted to numbers first.`,{bmi:str(b)})}
+ else{const ok=isD(F.txtHeight)&&isD(F.txtWeight);
+  if(!ok){step('p','TryParse returned false: at least one box does not hold a number.',{});box('m1','Enter numbers for height and weight.');F.box=null;step('r1','return leaves the method, so nothing crashes.',{});return}
+  h=num(F.txtHeight);w=num(F.txtWeight);step('p','Both boxes hold numbers, so the message is skipped.',{height:h,weight:w});
+  if(h<.5||h>2.5||w<=0){step('g','The values are outside a sensible range.',{});box('m2','Height must be in metres (e.g. 1.54) and weight in kg.');F.box=null;step('r2','return leaves the method before the calculation.',{});return}
+  step('g','The values are sensible, so the message is skipped.',{});b=w/(h*h);step('f',`${w} ÷ (${h} × ${h})`,{bmi:str(b)})}
+ F.txtBMI=s?b.toFixed(2):str(b);step('o','The number becomes a string and appears in txtBMI.',{});
+ const sh=isFinite(b)?+b.toFixed(4):str(b);
+ for(let i=0;i<6;i++){const [lim,st,co]=BANDS[i],t=i==5||b<lim;
+  step('c'+i,i==5?'Every condition above was false, so else runs.':`${sh} < ${lim} is ${t}. ${t?'This branch runs and the rest are skipped.':'Move to the next condition.'}`,{});
+  if(t){const v=s?{status:q(st),colour:co}:{};F.txtStatus=st;step(s?'s':'s'+i,'The status text is shown.',v);F.txtIndicator=co;step(s?'k':'k'+i,`The background of txtIndicator turns ${co.toLowerCase()}.`,{});break}}},
+palindrome(){const s=S.ver;F.box=null;let w=F.txtWord,r='';
+ if(s){w=w.trim().toLowerCase();step('w','The text is read, trimmed and changed to small letters.',{w:q(w)});step('e',w?'The word is not empty, so carry on.':'The word is empty.',{});if(!w){box('m','Please type a word first.');F.box=null;step('x','return leaves the method.',{});return}}
+ else{step('d','Two strings: w for the word, rw for the reversed word.',{});step('w','The text box value is copied into w.',{w:q(w)})}
+ step('r','rw starts empty.',{rw:q('')});
+ for(let i=w.length-1;i>=0;i--){step('l',i==w.length-1?`The loop starts at the last letter: Length - 1 = ${i}.`:`i-- moves left. ${i} >= 0 is true.`,{i});r+=w[i];step('a',`Take ${q(w[i])} from position ${i} and join it to rw.`,{rw:q(r)})}
+ step('l',w?'i is now -1, so the loop ends.':'Length is 0, so i starts at -1 and the loop never runs.',{i:-1});
+ const e=w===r;step('c',`${q(w)} == ${q(r)} is ${e}.`,{});box(e?'y':'n',`Given word is ${e?'':'not '}a Palindrome`)},
+text(){const s=S.ver,x=F.txtItemID;
+ if(!s){let v;try{v=toI(x)}catch(e){step('t',`${q(x)} cannot be converted. A ${e.t} is thrown.`,{});step('h',`The empty catch hides the error. id is still ${mem.id}.`,{});return}
+  mem.id=v;step('t',`TextChanged ran. ${q(x)} becomes the number ${v}.`,{id:v});
+  if(v<0||v>5){step('i',`items[${v}] does not exist. An IndexOutOfRangeException is thrown.`,{});step('h',`The error is hidden, but id is already ${v}. The next Add will crash.`,{});return}
+  F.txtItemName=NAMES[v];step('i',`items[${v}] is ${NAMES[v]}.`,{})}
+ else{const ok=isI(x)&&+x>=0&&+x<=5;step('t',ok?`${q(x)} is a whole number from 0 to 5.`:`${q(x)} is not a valid ID.`,{});
+  if(ok){mem.id=+x;step('i1','The ID is valid, so keep it.',{id:mem.id});F.txtItemName=NAMES[mem.id];step('i',`items[${mem.id}] is ${NAMES[mem.id]}.`,{})}
+  else{mem.id=-1;step('b1','-1 marks "no valid item".',{id:-1});F.txtItemName='';step('b2','The old name is removed.',{})}}},
+pos(){const s=S.ver,id=mem.id;F.box=null;
+ if(s){step('v',id==-1?'There is no valid item.':'The ID is valid, so the message is skipped.',{});if(id==-1){box('m','Enter an item ID from 0 to 5.');F.box=null;step('x','return leaves the method. The bill is unchanged.',{});return}}
+ const n=+F.numericUpDownQty;step('q','The decimal Value is cast to int.',{qty:n});
+ const no=mem.no++;
+ if(id<0||id>5)return step('a','Row values are worked out from left to right.',{serialNo:mem.no}),crash('a',new Ex('IndexOutOfRangeException','Index was outside the bounds of the array.'));
+ const am=n*PRICE[id];if(s)step('u',`${n} × ${PRICE[id]}`,{amount:am});
+ F.rows=[...F.rows,[no,NAMES[id],n,PRICE[id],am]];step('a',`Row ${no} is added: ${n} × ${NAMES[id]} = ${am}. Then serialNo goes up by 1.`,{serialNo:mem.no});
+ mem.gt+=am;step('g',`${mem.gt-am} + ${am} = ${mem.gt}`,{grandTotal:mem.gt});
+ F.txtTotal=s?mem.gt.toFixed(2):String(mem.gt);step('o','The new total is shown.',{})},
+clear(){F.box=null;const had=F.txtItemID!=='';F.txtItemID='';step('n1',had?'Clearing the box also raises TextChanged.':'The box was already empty, so TextChanged does not run.',{});if(had)RUN.text();
+ F.txtItemName='';step('n2','The item name is cleared.',{});F.txtTotal='';step('n3','The total box is cleared.',{});F.numericUpDownQty='1';step('n4','Quantity goes back to 1.',{});F.rows=[];step('n5','Every row is removed.',{});mem.no=1;step('n6','Row numbers start again.',{serialNo:1});mem.gt=0;step('n7',S.ver?'The total is reset. id is already -1.':`The total is reset, but id is still ${mem.id}. Click Add now and see what happens.`,{grandTotal:0})}};
+
+const go=(r,keep)=>{if(!keep)steps=[];const b=cur=='pos'?{id:mem.id,serialNo:mem.no,grandTotal:mem.gt}:{};const n0=steps.length;RUN[r]();steps.slice(n0).forEach(s=>s.v={...b,...s.v});at=steps.length-1;const bx=steps.findLastIndex(x=>x.f.box);if(bx>=n0)at=bx;show()};
+
+/* views */
+const fld=(l,n,x='')=>`<div class="f"><label for="${n}">${l}</label><input id="${n}" autocomplete="off" ${x}><span class="nm">${n}</span></div>`,RO='readonly';
+const FORM={
+bmi:()=>`<h3>BMI Calculator</h3><div class="two"><div>${fld('Height','txtHeight','inputmode="decimal" placeholder="metres"')+fld('Weight','txtWeight','inputmode="decimal" placeholder="kg"')+fld('BMI','txtBMI',RO)}</div><div>${fld('Status','txtStatus',RO)+fld('Indicator','txtIndicator',RO)}</div></div><button class="wb" id="btnCalculate">Calculate</button> <span class="nm">btnCalculate</span>`,
+palindrome:()=>`<h3>Palindrome</h3>${fld('Word to check','txtWord','autocapitalize="off" spellcheck="false"')}<div style="text-align:center;margin:18px 0 6px"><button class="wb" id="btnCheck">Check</button> <span class="nm">btnCheck</span></div>`,
+pos:()=>`<h3 style="color:#c00;font-weight:400">ABC Food City</h3><div class="two"><div>${fld('Item ID','txtItemID','inputmode="numeric" placeholder="0 to 5"')+fld('Item','txtItemName',RO)}</div><div>${fld('Quantity','numericUpDownQty','type="number" min="1" max="100"')+fld('Total','txtTotal',RO)}</div></div><button class="wb" id="btnAdd">Add</button> <span class="nm">btnAdd</span> <button class="wb" id="btnClear">New Bill</button> <span class="nm">btnClear</span><div class="grid"><table><thead><tr><th>No</th><th>Item</th><th class="n">Qty</th><th class="n">Unit Price</th><th class="n">Amount</th></tr></thead><tbody id="rows"></tbody></table></div><span class="nm">dataGridView1</span>`};
+let lines=[];
+const drawCode=()=>{lines=parse(C[cur][S.ver]);$('code').innerHTML=lines.map((l,i)=>`<div data-n="${i+1}">${hl(l.t)||' '}</div>`).join('')};
+const show=focus=>{
+ const s=steps[at],f=s?s.f:F;
+ for(const n in f){const e=$(n);if(!e||e.tagName!='INPUT')continue;if(n=='txtIndicator')e.style.background=f[n]?COL[f[n]]:'#fff';else if(e.value!==String(f[n]))e.value=f[n]}
+ if(cur=='pos')$('rows').innerHTML=f.rows.map(r=>`<tr>${r.map((c,i)=>`<td${i>1?' class="n"':''}>${esc(c)}</td>`).join('')}</tr>`).join('');
+ const ov=$('ov');ov.hidden=!f.box;if(f.box)ov.innerHTML=`<div class="dlg${f.box.x?' x':''}" role="alertdialog" aria-label="Message">${f.box.x?`<p><b>Program crashed: ${esc(f.box.t)}</b><br>${esc(f.box.m)}</p>`:`<p>${esc(f.box.m)}</p>`}<div><button class="wb" id="okb" style="min-width:90px">${f.box.x?'Continue':'OK'}</button></div></div>`;
+ [...$('code').children].forEach((d,i)=>d.className=s&&lines[i].k==s.k?(s.er?'er':'on'):'');
+ const on=$('code').querySelector('.on,.er');if(on){const c=$('code'),y=on.offsetTop;if(y<c.scrollTop+20||y>c.scrollTop+c.clientHeight-60)c.scrollTop=y-c.clientHeight/3}
+ $('note').textContent=s?s.n:'Use the form to run the code.';$('pos_').textContent=s?`Step ${at+1} of ${steps.length}`:'';
+ const pv=at>0&&s?steps[at-1].v:{};$('vars').innerHTML=s?Object.entries(s.v).map(([k,v])=>`<span${at>0&&pv[k]!==v?' class="ch"':''}>${k} = ${esc(v)}</span>`).join(''):'';
+ $('first').disabled=$('prev').disabled=!s||at==0;$('next').disabled=!s||at>=steps.length-1;
+ if(focus&&f.box)$('okb').focus({preventScroll:true})};
+const reset=()=>{steps=[];at=0;mem={id:S.ver?-1:0,no:1,gt:0};F=cur=='bmi'?{txtHeight:S.bmi[0],txtWeight:S.bmi[1],txtBMI:'',txtStatus:'',txtIndicator:'',box:null}:cur=='palindrome'?{txtWord:S.word,box:null}:{txtItemID:'',txtItemName:'',txtTotal:'',numericUpDownQty:'1',rows:[],box:null}};
+const type=(id,qn)=>{F.box=null;if(F.txtItemID!==id){F.txtItemID=id;go('text')}F.numericUpDownQty=String(qn)};
+const bill=()=>{[[2,5],[3,2],[1,1],[5,1]].forEach(([i,n])=>{type(String(i),n);go('pos')})};
+const open=id=>{cur=id;const p=P[id];$('ttl').textContent=p.t;$('goal').textContent=p.g;
+ $('win').innerHTML=`<div class="tb"><span>${id=='palindrome'?'Palindrome':'Form1'}</span><i aria-hidden="true">–□×</i></div><div class="form">${FORM[id]()}</div><div class="ov" id="ov" hidden></div>`;
+ $('try').innerHTML=p.tests.map((t,i)=>`<button class="b${t.at(-1)===1?' bug':''}" data-t="${i}">${esc(t[0])}</button>`).join('');
+ $('build').innerHTML=p.build.map((b,i)=>`<label class="ck"><input type="checkbox" id="ck-${id}-${i}"${S.ck[id+i]?' checked':''}><span>${esc(b)}</span></label>`).join('');
+ $('key').innerHTML=p.key.map(k=>`<li>${k}</li>`).join('');ver()};
+const ver=()=>{$('v0').setAttribute('aria-pressed',!S.ver);$('v1').setAttribute('aria-pressed',!!S.ver);$('names').checked=S.names;$('win').classList.toggle('names',S.names);drawCode();reset();
+ if(cur=='pos')bill();else{go(cur);if(cur=='palindrome'){F.box=null;at=0;show()}}};
+const live=()=>{if(steps.length&&at<steps.length-1){at=steps.length-1;show()}F.box=null};
+
+$('win').addEventListener('input',e=>{const n=e.target.id;if(!(n in F))return;const v=e.target.value;live();if(n=='numericUpDownQty'){F[n]=v;return}F[n]=v;e.target.value=v;if(n=='txtItemID')go('text');if(cur=='bmi'){S.bmi=[F.txtHeight,F.txtWeight];save()}if(cur=='palindrome'){S.word=v;save()}});
+$('win').addEventListener('change',e=>{if(e.target.id=='numericUpDownQty'){F.numericUpDownQty=e.target.value=String(Math.min(100,Math.max(1,Math.round(+e.target.value)||1)))}});
+$('win').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='okb'){F.box=null;if(at<steps.length-1){at++;show()}$('ov').hidden=true;lastBtn&&$(lastBtn)&&$(lastBtn).focus({preventScroll:true});return}
+ lastBtn=b.id;live();if(cur=='pos')F.numericUpDownQty=String(Math.min(100,Math.max(1,Math.round(+F.numericUpDownQty)||1)));go(b.id=='btnClear'?'clear':cur);show(1)});
+$('win').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'){e.preventDefault();$(P[cur].btn).click()}});
+$('try').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=P[cur].tests[b.dataset.t];lastBtn=P[cur].btn;live();
+ if(cur=='bmi'){F.txtHeight=t[1];F.txtWeight=t[2];F.txtBMI=F.txtStatus=F.txtIndicator='';S.bmi=[t[1],t[2]];go('bmi')}
+ else if(cur=='palindrome'){F.txtWord=S.word=t[1];go('palindrome')}
+ else if(t[1]=='bill'){reset();bill()}
+ else if(t[1]=='none'){reset();go('pos')}
+ else if(t[1]=='new'){reset();type('5',1);go('pos');go('clear');go('pos')}
+ else{reset();type('2',1);go('pos');type(t[1],1);go('pos',1)}
+ save()});
+$('first').onclick=()=>{at=0;show()};$('prev').onclick=()=>{at=Math.max(0,at-1);show()};$('next').onclick=()=>{at=Math.min(steps.length-1,at+1);show()};
+$('copy').onclick=async()=>{const t=lines.map(l=>l.t).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected: press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy code',1800)};
+[0,1].forEach(i=>$('v'+i).onclick=()=>{S.ver=i;save();ver()});
+$('names').onchange=e=>{S.names=e.target.checked;save();$('win').classList.toggle('names',S.names)};
+$('build').onchange=e=>{const m=e.target.id.split('-');S.ck[m[1]+m[2]]=e.target.checked;save()};
+
+/* practice */
+const PZ=[[[0,'string w = txtWord.Text;'],[0,'string rw = "";'],[1,'for (int i = w.Length - 1; i >= 0; i--)'],[2,'    rw += w.Substring(i, 1);'],[3,'if (w == rw)'],[4,'    MessageBox.Show("Given word is a Palindrome");'],[5,'else'],[6,'    MessageBox.Show("Given word is not a Palindrome");']],
+[[0,'double weight = Convert.ToDouble(txtWeight.Text);'],[0,'double height = Convert.ToDouble(txtHeight.Text);'],[1,'double bmi = weight / (height * height);'],[2,'if (bmi < 18.5) txtStatus.Text = "Under Weight";'],[3,'else if (bmi < 25) txtStatus.Text = "Normal";'],[4,'else if (bmi < 30) txtStatus.Text = "Over Weight";'],[5,'else txtStatus.Text = "Obesity";']],
+[[0,'qty = (int)numericUpDownQty.Value;'],[1,'double amount = qty * unitPrice[id];'],[2,'grandTotal += amount;'],[3,'txtTotal.Text = grandTotal.ToString();']]];
+let pz=[];
+const okAt=i=>pz[i][0]===[...pz].map(l=>l[0]).sort((a,b)=>a-b)[i];
+const drawPz=chk=>{$('lines').innerHTML=pz.map((l,i)=>`<div class="ln${chk?(okAt(i)?' good':' wrong'):''}"><code style="white-space:pre-wrap">${hl(l[1])}</code><button class="b" data-i="${i}" data-d="-1" aria-label="Move line ${i+1} up"${i?'':' disabled'}>↑</button><button class="b" data-i="${i}" data-d="1" aria-label="Move line ${i+1} down"${i<pz.length-1?'':' disabled'}>↓</button></div>`).join('')};
+const mix=()=>{pz=[...PZ[$('psel').value]];do{for(let i=pz.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pz[i],pz[j]]=[pz[j],pz[i]]}}while(pz.filter((_,i)=>okAt(i)).length>pz.length/2);$('pmsg').textContent='';drawPz()};
+$('lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,d=+b.dataset.d,j=i+d;[pz[i],pz[j]]=[pz[j],pz[i]];drawPz();$('pmsg').textContent='';const n=$('lines').querySelector(`[data-i="${j}"][data-d="${d}"]`);(n.disabled?$('lines').querySelector(`[data-i="${j}"][data-d="${-d}"]`):n).focus()};
+$('pchk').onclick=()=>{const n=pz.filter((_,i)=>okAt(i)).length;drawPz(1);$('pmsg').textContent=n==pz.length?'Correct. This handler would work.':`${n} of ${pz.length} lines are in the right place.`};
+$('pmix').onclick=$('psel').onchange=mix;
+const word=()=>$('tsel').value,rev=n=>[...word()].reverse().slice(0,n+1).join('');
+const drawT=()=>{const w=word();$('trace').innerHTML=[...w].map((_,n)=>`<tr><td>${n+1}</td><td>${w.length-1-n}</td><td><input id="tr${n}" aria-label="rw after pass ${n+1}" autocapitalize="off" autocomplete="off" spellcheck="false"></td></tr>`).join('');$('tmsg').textContent=''};
+const chkT=()=>{let n=0;[...word()].forEach((_,i)=>{const e=$('tr'+i),g=e.value.trim()===rev(i);n+=g;e.className=g?'good':'wrong'});$('tmsg').textContent=n==word().length?`Correct. ${rev(n)===word()?'It equals the word, so it is a palindrome.':'It differs from the word, so it is not a palindrome.'}`:`${n} of ${word().length} passes are correct.`};
+$('tchk').onclick=chkT;$('tsel').onchange=drawT;$('tshow').onclick=()=>{[...word()].forEach((_,i)=>$('tr'+i).value=rev(i));chkT()};
+
+/* quiz: [question, code, options, correct, why] */
+const Q=[
+['Which property does your C# code use to refer to a control?','',['Text','(Name)','Tag','Font'],1,'(Name) is the identifier in code. Text is what the user sees.'],
+['Why does the BMI program use Convert.ToDouble?','',['To round the answer','To make the program faster','Because Text is a string','Because height is always an int'],2,'Arithmetic needs numbers, and a text box always gives a string.'],
+['Weight is 100 and height is 2. What does the program show?','if (bmi < 18.5) …\nelse if (bmi < 25) …   // Normal\nelse if (bmi < 30) …   // Over Weight',['Over Weight','Normal','Under Weight','It crashes'],0,'BMI is exactly 25. 25 < 25 is false, so the next branch runs.'],
+['The brackets are missing. What does this give?','bmi = weight / height * height;',['The correct BMI','A compile error','Always zero','The weight again'],3,'C# works left to right: it divides by height, then multiplies by height.'],
+['The user types 154 for height, in centimetres. What is the status?','',['Obesity Class III','Under Weight','Normal','It crashes'],1,'54 ÷ (154 × 154) is about 0.002, far below 18.5.'],
+['What is the index of the last letter in "madam"?','',['5','0','4','6'],2,'Length is 5 and positions start at 0, so the last is 5 - 1 = 4.'],
+['What is rw after two passes when w is "wow!"?','for (int i = w.Length - 1; i >= 0; i--)\n    rw += w.Substring(i, 1);',['!w','wo','w!','!wo'],0,'The first pass adds "!" and the second adds "w".'],
+['The handout version checks "Madam". What appears?','',['Given word is a Palindrome','An exception','No message','Given word is not a Palindrome'],3,'== is case-sensitive, and "Madam" is not equal to "madaM".'],
+['The condition is changed to i > 0. What goes wrong?','for (int i = w.Length - 1; i > 0; i--)',['The loop never ends','The first letter of w is never added','The last letter is added twice','Nothing'],1,'Position 0 is skipped, so rw is one letter short.'],
+['Why are items and unitPrice called parallel arrays?','',['They run at the same time','They hold the same data type','The same index describes the same item','They are sorted'],2,'items[3] is Nespray 400g and unitPrice[3] is its price.'],
+['There are six items. Which ID causes a problem?','',['6','0','5','3'],0,'Valid indexes are 0 to 5. items[6] throws IndexOutOfRangeException.'],
+['serialNo is 1. After this line, what is in the row and in serialNo?','dataGridView1.Rows.Add(serialNo++, …);',['Row 2, serialNo 2','Row 1, serialNo 1','Row 2, serialNo 1','Row 1, serialNo 2'],3,'serialNo++ uses the old value first, then adds 1.'],
+['Why is grandTotal declared outside the methods?','',['So the user can see it','So it keeps its value between clicks','Because double needs it','To make it a constant'],1,'A local variable would start again at every click.'],
+['The user types "abc" as the ID in the handout version, then clicks Add. What happens?','catch (Exception ex)\n{\n}',['Nothing is added','The program crashes','The previous item is added again','A message appears'],2,'The conversion failed, so id kept its old value. The empty catch hid the error.'],
+['Which is the safest way to read a whole number from a text box?','',['int.TryParse','Convert.ToInt32','(int)txtItemID.Text','An empty catch block'],0,'TryParse returns false for bad input instead of throwing an exception.']];
+const drawQ=()=>{$('qs').innerHTML=Q.map((x,i)=>{const a=S.ans[i],d=a!=null;return `<div class="q"><p>${i+1}. ${esc(x[0])}</p>${x[1]?`<pre>${hl(x[1])}</pre>`:''}${x[2].map((o,j)=>`<button class="b op${d&&j==x[3]?' good':d&&j==a?' wrong':''}" data-q="${i}" data-a="${j}"${d?' disabled':''}>${esc(o)}</button>`).join('')}${d?`<p class="why" role="status"><b>${a==x[3]?'Correct.':'Not quite.'}</b> ${esc(x[4])}</p>`:''}</div>`}).join('');
+ const n=Object.keys(S.ans).length,r=Q.filter((x,i)=>S.ans[i]===x[3]).length;if(n==Q.length&&r>S.best){S.best=r;save()}$('score').textContent=`${r} / ${Q.length}`;$('best').textContent=`${n} answered${S.best?`, best score ${S.best}`:''}`};
+$('qs').onclick=e=>{const b=e.target.closest('.op');if(!b||b.disabled)return;S.ans[b.dataset.q]=+b.dataset.a;save();drawQ()};
+$('again').onclick=()=>{S.ans={};save();drawQ();scrollTo({top:0})};
+
+const route=()=>{let h=location.hash.slice(1);if(!P[h]&&h!='practice'&&h!='quiz')h='bmi';
+ document.querySelectorAll('#nav a').forEach(a=>{const o=a.hash=='#'+h;o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(o)a.parentNode.scrollLeft=a.offsetLeft-60});
+ $('lab').hidden=!P[h];$('practice').hidden=h!='practice';$('quiz').hidden=h!='quiz';if(P[h])open(h)};
+document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>scrollTo({top:0}),0)));
+const boot=d=>{try{load(JSON.parse(localStorage.getItem('vaplab')||'{}'))}catch{}load(d);mix();drawT();drawQ();route();addEventListener('hashchange',route)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
